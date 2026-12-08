@@ -38,6 +38,7 @@ import com.shreefintech.paytouchconsumer.databinding.ActivityLoadWalletBinding
 import com.shreefintech.paytouchconsumer.databinding.SheetMakePaymentBinding
 import com.shreefintech.paytouchconsumer.databinding.SheetWithdrawBinding
 import com.shreefintech.paytouchconsumer.glass.LiquidGlassEffect
+import com.shreefintech.paytouchconsumer.location.LocationPermissionHelper
 import com.shreefintech.paytouchconsumer.loadwallet.model.PaymentStatusItem
 import com.shreefintech.paytouchconsumer.loadwallet.model.WalletHistoryTab
 import com.shreefintech.paytouchconsumer.loadwallet.model.WalletTransactionItem
@@ -52,6 +53,7 @@ import com.shreefintech.paytouchconsumer.retrofit.model.wallet.WalletBalanceItem
 import com.shreefintech.paytouchconsumer.retrofit.model.wallet.WalletWithdrawalItem
 import com.shreefintech.paytouchconsumer.transactions.TransactionHistoryDetailActivity
 import com.shreefintech.paytouchconsumer.utill.AnimationHelper
+import com.shreefintech.paytouchconsumer.utill.BankDetailsDialogHelper
 import com.shreefintech.paytouchconsumer.utill.SharedPreferenceHelper
 import com.shreefintech.paytouchconsumer.utill.StatusSoundPlayer
 import com.shreefintech.paytouchconsumer.utill.ToastUtil
@@ -61,6 +63,7 @@ import com.shreefintech.paytouchconsumer.utill.Utility.visible
 import com.shreefintech.paytouchconsumer.utill.clearMpin
 import com.shreefintech.paytouchconsumer.utill.createDialog
 import com.shreefintech.paytouchconsumer.utill.getMpin
+import com.shreefintech.paytouchconsumer.utill.sendLocation
 import com.shreefintech.paytouchconsumer.utill.setupMpinBoxes
 
 class LoadWalletActivity : BaseActivity() {
@@ -91,6 +94,9 @@ class LoadWalletActivity : BaseActivity() {
     private var confirmDialogBinding: DialogConfirmPaymentBinding? = null
     private var pendingPayAmount: Double = 0.0
     private val showProgressPay = ObservableBoolean(false)
+    private val locationHelper = LocationPermissionHelper(this) { location ->
+        location?.let { viewModel.sendLocation(it) }
+    }
     // POST wallet/topups `flow` picked on the sheet; flow + remark are captured when the confirm dialog opens
     private var selectedTopupFlow = Constant.TOPUP_FLOW_PAYMENT_PAGE
     private var pendingPayFlow = Constant.TOPUP_FLOW_PAYMENT_PAGE
@@ -842,11 +848,30 @@ class LoadWalletActivity : BaseActivity() {
                     returnUrl = data.returnUrl.orEmpty()
                 )
             },
-            onError = { msg ->
+            onError = onError@{ msg, errorCode ->
                 showProgressPay.set(false)
-                ToastUtil.showDelete(mActivity, msg, inWindow = false)
+                if (isFinishing || isDestroyed) return@onError
+                onTopupError(msg, errorCode)
             }
         )
+    }
+
+    private fun onTopupError(msg: String, errorCode: String?) {
+        when (errorCode) {
+            Constant.ERROR_CODE_BANK_DETAILS_REQUIRED -> {
+                confirmDialog?.dismiss()
+                // Local flag was stale — Save in the popup reopens the confirm dialog with the same amount
+                SharedPreferenceHelper.setSharedPreferenceBoolean(mActivity, Constant.KEY_BANK_DETAILS_ADDED, false)
+                BankDetailsDialogHelper.runIfBankAdded(mActivity) { showConfirmDialog(pendingPayAmount) }
+            }
+            Constant.ERROR_CODE_LOCATION_REQUIRED -> {
+                ToastUtil.showWarning(mActivity, msg, inWindow = false)
+                // Resends location; the confirm dialog stays so the user taps Pay Securely again
+                locationHelper.start()
+            }
+            // AADHAAR / KYC / USER_BLOCKED — ApiHelper already navigated
+            else -> ToastUtil.showDelete(mActivity, msg, inWindow = false)
+        }
     }
 
     private fun showPaymentSheet() {
