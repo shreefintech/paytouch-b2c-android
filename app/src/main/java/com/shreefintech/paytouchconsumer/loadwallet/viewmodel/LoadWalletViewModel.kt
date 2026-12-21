@@ -134,16 +134,17 @@ class LoadWalletViewModel(application: Application) : AndroidViewModel(applicati
             })
     }
 
+    // onError's second value: 403 error_code (BANK_DETAILS_REQUIRED, LOCATION_REQUIRED, ...) or null
     fun createTopup(
         amount: Double,
         flow: String,
         remark: String?,
         onLoading: () -> Unit,
         onSuccess: (WalletTopupItem) -> Unit,
-        onError: (String) -> Unit
+        onError: (String, String?) -> Unit
     ) {
         if (!Utility.isInternetAvailable(getApplication())) {
-            onError(getString(R.string.msgNoInternet))
+            onError(getString(R.string.msgNoInternet), null)
             return
         }
         onLoading()
@@ -160,17 +161,16 @@ class LoadWalletViewModel(application: Application) : AndroidViewModel(applicati
                 if (response.isSuccessful && data != null) {
                     onSuccess(data)
                 } else {
-                    // TODO(B2C-298): G21/G22 — 403 error_code (LOCATION_REQUIRED, BANK_DETAILS_REQUIRED, ...) only shows the server message
+                    val errorBody = response.errorBody()?.string()
                     onError(
-                        body?.message ?: ApiHelper.parseErrorMessage(
-                            getApplication(), response.code(), response.errorBody()?.string()
-                        )
+                        body?.message ?: ApiHelper.parseErrorMessage(getApplication(), response.code(), errorBody),
+                        ApiHelper.parseErrorCode(errorBody)
                     )
                 }
             }
 
             override fun onFailure(call: Call<General<WalletTopupItem>>, t: Throwable) {
-                onError(t.localizedMessage ?: getString(R.string.errGeneric))
+                onError(t.localizedMessage ?: getString(R.string.errGeneric), null)
             }
         })
     }

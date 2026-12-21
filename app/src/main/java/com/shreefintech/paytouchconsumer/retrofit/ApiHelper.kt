@@ -74,7 +74,7 @@ object ApiHelper {
     /**
      * Money-call 403s. Codes that name a KYC step (`AADHAAR_REQUIRED`, `KYC_RESUBMIT_REQUIRED`) open it via
      * [NextStepRouter]; `USER_BLOCKED` logs out like a 401. Others (`BANK_DETAILS_REQUIRED`, `LOCATION_REQUIRED`)
-     * only show the message here — BillPayActivity reads them via [parseErrorCode] to open the bank popup / resend
+     * only show the message here — BillPayActivity / LoadWalletActivity read them via [parseErrorCode] to open the bank popup / resend
      * location. NEW_TASK because most callers pass the Application context.
      */
     private fun onForbidden(context: Context, errorCode: String?) {
