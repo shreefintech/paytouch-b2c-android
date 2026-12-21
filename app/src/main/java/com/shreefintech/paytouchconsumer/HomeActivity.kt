@@ -136,7 +136,7 @@ class HomeActivity : BaseActivity() {
 
         loadCategoryIcons()
 
-        // TODO(B2C-262): seasonal Diwali — revert after festival
+        // TODO(B2C-324): seasonal Christmas — revert after festival
         BannerSliderHelper(binding.incBannerSlider.vpBanner).attachToLifecycle(this)
 
         val listener = onClickListener()

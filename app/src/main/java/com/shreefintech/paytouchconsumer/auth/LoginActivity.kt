@@ -16,7 +16,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.databinding.ObservableBoolean
-import com.bumptech.glide.Glide
 import com.shreefintech.paytouchconsumer.BaseActivity
 import com.shreefintech.paytouchconsumer.Constant
 import com.shreefintech.paytouchconsumer.R
@@ -69,15 +68,12 @@ class LoginActivity : BaseActivity() {
         binding.onClickListener = onClickListener()
         binding.showProgress = showProgress
 
-        // TODO(B2C-262): seasonal Diwali — revert after festival
-        Glide.with(this).load(R.drawable.img_login_top).into(binding.ivWalletIllustration)
-
         onBack()
         setupInputFilters()
         setupMpinBoxes()
         updateToggleUi(LoginMode.PASSWORD)
 
-        // TODO(B2C-262): seasonal Diwali — revert after festival
+        // TODO(B2C-324): seasonal Christmas — revert after festival
         BannerSliderHelper(binding.incBannerSlider.vpBanner).attachToLifecycle(this)
     }
 
