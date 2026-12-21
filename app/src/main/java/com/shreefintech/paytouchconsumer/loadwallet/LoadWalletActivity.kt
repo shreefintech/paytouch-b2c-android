@@ -869,7 +869,7 @@ class LoadWalletActivity : BaseActivity() {
                 // Resends location; the confirm dialog stays so the user taps Pay Securely again
                 locationHelper.start()
             }
-            // AADHAAR / KYC / USER_BLOCKED — ApiHelper already navigated
+            // 422 / network errors (dialog stays), or AADHAAR / KYC / USER_BLOCKED (ApiHelper already navigated)
             else -> ToastUtil.showDelete(mActivity, msg, inWindow = false)
         }
     }

@@ -54,8 +54,8 @@ fun AndroidViewModel.saveOnboardingFlags(bankDetailsAdded: Boolean?, panAdded: B
 }
 
 /**
- * POST location — required once per app open before billpay/pay (403 LOCATION_REQUIRED otherwise).
- * Sent from Home and resent by Bill Pay after that 403. Failures are not shown to the user.
+ * POST location — required once per app open before billpay/pay and wallet/topups (403 LOCATION_REQUIRED otherwise).
+ * Sent from Home and resent by Bill Pay / Load Wallet after that 403. Failures are not shown to the user.
  */
 fun AndroidViewModel.sendLocation(location: Location) {
     if (!Utility.isInternetAvailable(getApplication())) return

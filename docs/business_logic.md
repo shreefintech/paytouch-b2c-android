@@ -374,6 +374,16 @@ User enters a top-up amount, the app creates an HDFC payment order, then opens `
 - `PaymentStatusActivity` auto-navigates to `LoadWalletActivity` after 5 s or on back press
 - Wallet transaction history is paginated via `api/wallet/transactions`
 
+### Errors (`POST wallet/topups`)
+Same 403 `error_code`s as Bill Pay (§7 Errors), read in `LoadWalletActivity.onTopupError()`:
+
+| Error | What the app does |
+|---|---|
+| 403 `BANK_DETAILS_REQUIRED` | Clears `KEY_BANK_DETAILS_ADDED`, closes the confirm dialog and opens the Add Bank Details popup; Save reopens the confirm dialog with the same amount, flow and remark |
+| 403 `LOCATION_REQUIRED` | Toast, resends location (`LocationPermissionHelper`); the confirm dialog stays and the user taps Pay Securely again |
+| 403 `AADHAAR_REQUIRED` / `KYC_RESUBMIT_REQUIRED` / `USER_BLOCKED` | `ApiHelper` navigates (KYC step / Login); toast |
+| 422 / network | Toast; the confirm dialog stays |
+
 ---
 
 ## 9. Transaction History & Reporting
